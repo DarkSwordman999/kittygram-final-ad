@@ -1,635 +1,161 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20&height=180&section=header&text=Blogicum&fontSize=70&fontAlignY=35&desc=Django%20Blog%20Platform%20%7C%20Yandex%20Practicum&descAlignY=55&descSize=18" alt="Blogicum Banner" width="100%">
+# Kittygram
 
-<img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/Django-3.2.16-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django">
-<img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
-<img src="https://img.shields.io/badge/Bootstrap-5.0.1-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap">
+**Фотоальбом питомцев с REST API: фотографии, карточки и достижения котиков.**
 
-<br>
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-3.2.3-092E20?logo=django)
+![DRF](https://img.shields.io/badge/DRF-3.12.4-A30000)
+![React](https://img.shields.io/badge/React-17-61DAFB?logo=react&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-infrastructure-2496ED?logo=docker&logoColor=white)
 
-<img src="https://img.shields.io/badge/Pytest-7.1.3-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest">
-<img src="https://img.shields.io/badge/pytest--django-4.5.2-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest-django">
-<img src="https://img.shields.io/badge/django--bootstrap5-22.2-7952B3?style=for-the-badge&logo=django&logoColor=white" alt="django-bootstrap5">
-<img src="https://img.shields.io/badge/Flake8-5.0.4-yellow?style=for-the-badge&logo=python&logoColor=white" alt="Flake8">
-
-<br>
-
-<img src="https://img.shields.io/badge/Pillow-9.3.0-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Pillow">
-<img src="https://img.shields.io/badge/mixer-7.2.2-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="mixer">
-<img src="https://img.shields.io/badge/Faker-12.0.1-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Faker">
-<img src="https://img.shields.io/badge/BeautifulSoup4-4.11.2-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="BeautifulSoup4">
-
-<br><br>
-
-<h2>📝 Blogicum — блог-платформа на Django</h2>
-
-<p>
-  <b>Учебный проект в рамках курса «Python-разработчик» от Яндекс Практикума</b>
-</p>
+Учебный fullstack-проект курса «Python-разработчик» Яндекс Практикума.
 
 </div>
 
----
+## О проекте
 
-## 📖 О проекте
+Kittygram объединяет одностраничный интерфейс React и Django REST Framework. После регистрации пользователь входит по токену, просматривает каталог питомцев и открывает отдельные карточки. В карточке хранятся имя, окрас, год рождения, фотография и достижения котика. Возраст рассчитывается на стороне API.
 
-**Blogicum** — учебная блог-платформа, разработанная на Django.
+### Что реализовано
 
-В четвёртом спринте проект получил полноценную систему пользователей и взаимодействия с публикациями. Помимо просмотра постов, категорий и локаций, пользователи могут регистрироваться, авторизовываться, менять и восстанавливать пароль, оставлять комментарии и редактировать собственные публикации.
+| Возможность | Реализация |
+|---|---|
+| Регистрация и вход | Djoser и TokenAuthentication |
+| Каталог котиков | REST API с постраничной выдачей (по 10 записей) |
+| Добавление и изменение карточек | React-формы, сериализатор Django |
+| Фотографии | ImageField, загрузка Base64-изображений |
+| Окрас | Преобразование HEX-цвета в именованный цвет |
+| Достижения | Общий справочник и связь многие-ко-многим |
+| Администрирование | Django Admin |
 
-Также проект был дополнен расширенным набором автоматических тестов, обработкой ошибок и отправкой писем через Django.
+## Архитектура
 
-### 🎯 Что добавлено в Sprint 4
+```mermaid
+flowchart LR
+    UI["React SPA"] --> API["Django REST Framework"]
+    UI --> Auth["Djoser / токены"]
+    Auth --> API
+    API --> ORM["Django ORM"]
+    ORM --> DB[("SQLite")]
+    API --> Media["Файлы фотографий"]
+    Nginx["Nginx · планируемый gateway"] -.-> UI
+    Nginx -.-> API
+    DB -.-> PG[("PostgreSQL · планируемая конфигурация")]
+```
 
-* 👤 Регистрация и авторизация пользователей.
-* 🔐 Изменение пароля.
-* 📧 Восстановление пароля через email.
-* 💬 Добавление и редактирование комментариев.
-* ✏️ Редактирование собственных публикаций.
-* 📩 Работа с отправкой электронных писем.
-* 🚫 Обработка страниц ошибок.
-* 🧪 Расширенное автоматическое тестирование.
-* 🎨 Использование `django-bootstrap5` для оформления форм.
+Текущая конфигурация использует SQLite; в Docker Compose также предусмотрен отдельный PostgreSQL-сервис, но он ещё не подключён к настройкам Django. Frontend обращается к относительным URL `/api/`, поэтому для совместной работы в браузере требуется gateway, обслуживающий UI и API с одного адреса.
 
----
+### Модель данных
 
-## ✨ Основные возможности
+```mermaid
+erDiagram
+    User ||--o{ Cat : owns
+    Cat ||--o{ AchievementCat : has
+    Achievement ||--o{ AchievementCat : belongs_to
+    Cat {
+        string name
+        string color
+        int birth_year
+        string image
+    }
+    Achievement {
+        string name
+    }
+```
 
-### 📝 Работа с публикациями
+## REST API
 
-* Просмотр ленты публикаций.
-* Просмотр отдельной публикации.
-* Фильтрация постов по категориям.
-* Отображение автора, даты публикации и локации.
-* Работа с опубликованными и актуальными записями.
-* Редактирование собственных публикаций.
+Для защищённых запросов используется заголовок `Authorization: Token <token>`.
 
-### 🗂️ Категории и локации
+| Метод | URL | Назначение |
+|---|---|---|
+| POST | `/api/users/` | Регистрация |
+| POST | `/api/token/login/` | Получить токен |
+| POST | `/api/token/logout/` | Завершить сессию |
+| GET | `/api/users/me/` | Текущий пользователь |
+| GET | `/api/cats/?page=1` | Список карточек с пагинацией |
+| POST | `/api/cats/` | Создать карточку |
+| GET, PUT, PATCH, DELETE | `/api/cats/{id}/` | Операции с карточкой |
+| GET | `/api/achievements/` | Справочник достижений |
 
-Публикации связаны с категориями и локациями через Django ORM.
+## Стек и структура
 
-Основные модели проекта:
+- **Бэкенд:** Python, Django 3.2.3, Django REST Framework 3.12.4, Djoser 2.1.0, Pillow.
+- **Фронтенд:** React 17, React Router 5, JavaScript, CSS Modules.
+- **Данные:** Django ORM, SQLite в текущих настройках; PostgreSQL 13 указан в Compose.
+- **Инфраструктура:** Docker Compose, образы Node 18 и Nginx 1.22.1, заготовленные инфраструктурные тесты.
 
 ```text
-Category
-Location
-Post
-```
-
-### 👤 Пользователи
-
-Для работы с пользователями используется стандартная система аутентификации Django:
-
-```python
-django.contrib.auth
-```
-
-Реализованы:
-
-* регистрация нового пользователя;
-* вход в аккаунт;
-* выход из аккаунта;
-* изменение пароля;
-* восстановление пароля;
-* подтверждение нового пароля;
-* перенаправление пользователя после авторизации через параметр `next`.
-
-### 💬 Комментарии
-
-Авторизованные пользователи могут взаимодействовать с комментариями публикаций.
-
-Реализована возможность:
-
-* добавлять комментарии;
-* редактировать собственные комментарии;
-* работать с комментариями в рамках конкретной публикации.
-
-### ✏️ Редактирование публикаций
-
-Для пользователей предусмотрена работа с собственными публикациями.
-
-Редактирование доступно автору соответствующей записи.
-
----
-
-## 🔑 Аутентификация
-
-Для стандартных операций с пользователями используются шаблоны Django authentication.
-
-Основные страницы находятся в директории:
-
-```text
-templates/
-└── registration/
-    ├── login.html
-    ├── logged_out.html
-    ├── registration_form.html
-    ├── password_change_form.html
-    ├── password_change_done.html
-    ├── password_reset_form.html
-    ├── password_reset_done.html
-    ├── password_reset_confirm.html
-    └── password_reset_complete.html
-```
-
-### 🔐 Авторизация
-
-При входе пользователь может быть перенаправлен на страницу, с которой он пришёл.
-
-Для этого используется параметр:
-
-```text
-next
-```
-
-### 🔑 Изменение пароля
-
-Авторизованный пользователь может изменить свой пароль через соответствующую форму.
-
-После успешного изменения отображается отдельная страница подтверждения операции.
-
-### 📧 Восстановление пароля
-
-Реализован стандартный Django-процесс восстановления пароля:
-
-```text
-Запрос восстановления
-        ↓
-Ввод email
-        ↓
-Отправка письма
-        ↓
-Переход по ссылке
-        ↓
-Установка нового пароля
-        ↓
-Подтверждение операции
-```
-
-Для учебного проекта используется консольный email backend.
-
-Содержимое письма с инструкцией по восстановлению пароля выводится непосредственно в терминал, поэтому для проверки функциональности не требуется настоящий почтовый сервер.
-
----
-
-## 🎨 Формы и интерфейс
-
-Для оформления Django-форм используется библиотека:
-
-```text
-django-bootstrap5
-```
-
-Формы интегрированы с Bootstrap и отображаются в едином стиле с остальными элементами интерфейса.
-
-Для визуального оформления используются Bootstrap-карточки и стандартные компоненты Bootstrap.
-
----
-
-## 🎨 Система шаблонов
-
-Проект использует наследование Django-шаблонов для уменьшения дублирования HTML-кода.
-
-Базовый шаблон:
-
-```text
-base.html
-```
-
-На его основе строятся страницы приложения.
-
-```text
-base.html
-    ├── blog/
-    │   ├── index.html
-    │   ├── category.html
-    │   └── detail.html
-    │
-    ├── pages/
-    │   ├── about.html
-    │   └── rules.html
-    │
-    └── registration/
-        ├── login.html
-        ├── registration_form.html
-        └── password_*.html
-```
-
-Также используются переиспользуемые компоненты:
-
-```text
-includes/
-├── header.html
-├── footer.html
-├── post_card.html
-└── category_link.html
-```
-
----
-
-## 🔗 Namespace-маршрутизация
-
-Для организации URL используются именованные маршруты и пространства имён.
-
-Основные маршруты:
-
-```text
-blog:index
-blog:post_detail
-blog:category_posts
-
-pages:about
-pages:rules
-```
-
-Это позволяет обращаться к URL через их имена и уменьшает зависимость кода от конкретных путей.
-
----
-
-## 🧪 Расширенное тестирование
-
-В четвёртом спринте значительно расширен набор автоматических тестов.
-
-Для тестирования используется:
-
-* **Pytest**
-* **pytest-django**
-* **mixer**
-* **Faker**
-* **BeautifulSoup4**
-
-### 📂 Структура тестов
-
-```text
-tests/
-├── adapters/
-├── fixtures/
-├── form/
-├── conftest.py
-├── test_comment.py
-├── test_content.py
-├── test_edit.py
-├── test_emails.py
-├── test_err_pages.py
-├── test_post.py
-├── test_static_pages.py
-└── test_users.py
-```
-
-### 🔍 Основные направления тестирования
-
-| Раздел                   | Что проверяется                            |
-| :----------------------- | :----------------------------------------- |
-| **Пользователи**         | Регистрация, авторизация и работа аккаунта |
-| **Формы**                | Корректность пользовательского ввода       |
-| **Публикации**           | Отображение и работа с постами             |
-| **Комментарии**          | Создание и редактирование комментариев     |
-| **Редактирование**       | Возможность изменения собственных данных   |
-| **Email**                | Отправка писем для восстановления пароля   |
-| **Ошибки**               | Корректная обработка страниц ошибок        |
-| **Статические страницы** | Работа страниц проекта                     |
-
-Запуск полного набора тестов:
-
-```bash
-pytest
-```
-
----
-
-## 🗃️ Данные проекта
-
-Для первоначального заполнения базы данных используется дамп:
-
-```text
-db.json
-```
-
-Загрузка данных:
-
-```bash
-python manage.py loaddata db.json
-```
-
-После применения миграций и загрузки фикстур проект готов к запуску.
-
----
-
-## 🛠️ Технологический стек
-
-| Технология            | Версия | Назначение                    |
-| :-------------------- | :----- | :---------------------------- |
-| **Python**            | 3.10+  | Основной язык разработки      |
-| **Django**            | 3.2.16 | Веб-фреймворк                 |
-| **SQLite**            | —      | База данных                   |
-| **Bootstrap**         | 5.0.1  | Стилизация интерфейса         |
-| **django-bootstrap5** | 22.2   | Bootstrap-интеграция с Django |
-| **Pytest**            | 7.1.3  | Автоматическое тестирование   |
-| **pytest-django**     | 4.5.2  | Интеграция Pytest с Django    |
-| **Pillow**            | 9.3.0  | Работа с изображениями        |
-| **mixer**             | 7.2.2  | Генерация тестовых данных     |
-| **Faker**             | 12.0.1 | Генерация фиктивных данных    |
-| **BeautifulSoup4**    | 4.11.2 | Анализ HTML в тестах          |
-| **Flake8**            | 5.0.4  | Проверка качества кода        |
-
-### 🔧 Плагины Flake8
-
-В проекте также используются:
-
-```text
-flake8-docstrings
-pep8-naming
-```
-
-Они позволяют дополнительно контролировать документацию и соответствие соглашениям именования Python-кода.
-
----
-
-## 📂 Структура проекта
-
-```text
-django_sprint4/
-├── blog/
-│   ├── migrations/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-│
-├── pages/
-│   ├── apps.py
-│   ├── urls.py
-│   └── views.py
-│
-├── templates/
-│   ├── blog/
-│   ├── includes/
-│   ├── pages/
-│   │
-│   └── registration/
-│       ├── login.html
-│       ├── logged_out.html
-│       ├── registration_form.html
-│       ├── password_change_form.html
-│       ├── password_change_done.html
-│       ├── password_reset_form.html
-│       ├── password_reset_done.html
-│       ├── password_reset_confirm.html
-│       └── password_reset_complete.html
-│
-├── tests/
-│   ├── adapters/
-│   ├── fixtures/
-│   ├── form/
-│   ├── conftest.py
-│   ├── test_comment.py
-│   ├── test_content.py
-│   ├── test_edit.py
-│   ├── test_emails.py
-│   ├── test_err_pages.py
-│   ├── test_post.py
-│   ├── test_static_pages.py
-│   └── test_users.py
-│
-├── .gitignore
-├── LICENSE
-├── README.md
-├── db.json
+backend/
+├── cats/                 # модели, сериализаторы, ViewSet, миграции и тесты
+├── kittygram_backend/    # настройки Django и маршруты
 ├── manage.py
-├── pytest.ini
-├── requirements.txt
-└── setup.cfg
+└── requirements.txt
+frontend/
+├── src/components/       # страницы, формы, карточки и UI-компоненты
+├── src/utils/            # обращения к REST API
+├── package.json
+└── Dockerfile
+nginx/
+├── nginx.conf
+└── Dockerfile
+tests/                    # проверки учебной инфраструктуры
+docker-compose.yml
 ```
 
----
+## Локальный запуск
 
-## 🚀 Запуск проекта
+### API
 
-### 📋 Требования
-
-Перед началом работы убедитесь, что установлены:
-
-* **Python 3.10+**
-* **pip**
-* **Git**
-
-<details>
-<summary><b>1. Клонирование репозитория</b></summary>
+Рекомендуется отдельное окружение с Python 3.9/3.10 для совместимости со старым учебным набором зависимостей.
 
 ```bash
-git clone https://github.com/DarkSwordman999/django_sprint4.git
-cd django_sprint4
-```
-
-</details>
-
-<details>
-<summary><b>2. Создание виртуального окружения</b></summary>
-
-```bash
-python -m venv venv
-```
-
-**Windows:**
-
-```bash
-venv\Scripts\activate
-```
-
-**macOS / Linux:**
-
-```bash
-source venv/bin/activate
-```
-
-</details>
-
-<details>
-<summary><b>3. Установка зависимостей</b></summary>
-
-```bash
-pip install -r requirements.txt
-```
-
-</details>
-
-<details>
-<summary><b>4. Применение миграций</b></summary>
-
-```bash
+git clone https://github.com/DarkSwordman999/kittygram-final-ad.git
+cd kittygram-final-ad/backend
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python manage.py migrate
-```
-
-</details>
-
-<details>
-<summary><b>5. Загрузка тестовых данных</b></summary>
-
-```bash
-python manage.py loaddata db.json
-```
-
-</details>
-
-<details>
-<summary><b>6. Запуск сервера разработки</b></summary>
-
-```bash
 python manage.py runserver
 ```
 
-После запуска приложение будет доступно по адресу:
+API доступен на `http://127.0.0.1:8000/api/`. Для администрирования создайте локального суперпользователя командой `python manage.py createsuperuser`.
 
-```text
-http://127.0.0.1:8000/
-```
-
-Административная панель:
-
-```text
-http://127.0.0.1:8000/admin/
-```
-
-</details>
-
----
-
-## 🧪 Запуск тестов
-
-Для запуска полного набора автоматических тестов выполните:
+### Интерфейс
 
 ```bash
-pytest
+cd frontend
+npm ci
+npm run build
 ```
 
-Для более подробного вывода:
+`npm start` запускает отдельный dev-сервер React; для полноценного взаимодействия с API нужен настроенный прокси или Nginx, поскольку адрес REST API относительный.
+
+## Проверки и CI/CD
+
+В бэкенде есть тест доступности списка карточек для аутентифицированного пользователя:
 
 ```bash
-pytest -v
+cd backend
+python manage.py test cats
 ```
 
-Конфигурация Pytest находится в:
+Корневые тесты `tests/` относятся к учебной задаче по контейнеризации и проверяют наличие Dockerfile, файлов развёртывания и workflow. Они не означают, что весь CI/CD уже настроен.
 
-```text
-pytest.ini
-```
+### Статус инфраструктуры
 
----
+- [x] Бэкенд Django и React-интерфейс
+- [x] Dockerfile для frontend и Nginx, каркас Docker Compose
+- [ ] Dockerfile бэкенда и подключение PostgreSQL к Django
+- [ ] Настройка proxy_pass, раздачи media и статических файлов
+- [ ] GitHub Actions для тестирования, сборки и публикации образов
 
-## 🧹 Линтинг
+**Контейнерный запуск в текущем main ещё не завершён.** Не следует использовать существующие настройки `DEBUG=True` и учебный ключ Django для публичного сервера. Перед развёртыванием также нужны переменные окружения, проверка прав владельца карточки на уровне API и постоянное хранилище фотографий.
 
-Для проверки качества Python-кода используется **Flake8**.
+## Об авторе
 
-Конфигурация находится в:
-
-```text
-setup.cfg
-```
-
-Запуск проверки:
-
-```bash
-flake8 .
-```
-
-В проекте дополнительно используются плагины:
-
-```text
-flake8-docstrings
-pep8-naming
-```
-
----
-
-## 📧 Проверка восстановления пароля
-
-Так как проект использует консольный email backend, письма не отправляются на реальный почтовый ящик.
-
-Чтобы проверить восстановление пароля:
-
-1. Откройте страницу восстановления пароля.
-2. Укажите email пользователя.
-3. Отправьте форму.
-4. Перейдите в терминал, где запущен Django.
-5. Найдите сгенерированное письмо.
-6. Скопируйте ссылку восстановления.
-7. Откройте её в браузере.
-8. Установите новый пароль.
-
-Такой подход позволяет полностью проверить механизм восстановления пароля без настройки внешнего SMTP-сервера.
-
----
-
-## 🚧 В разработке
-
-Проект является частью учебной серии спринтов Яндекс Практикума.
-
-На текущем этапе реализованы основные механизмы блог-платформы, включая:
-
-* публикации;
-* категории;
-* локации;
-* пользователей;
-* аутентификацию;
-* восстановление пароля;
-* комментарии;
-* редактирование;
-* обработку ошибок;
-* автоматические тесты.
-
-Дальнейшее развитие проекта зависит от следующих этапов курса.
-
----
-
-## 📄 Лицензия
-
-Проект распространяется в соответствии с лицензией, указанной в файле [`LICENSE`](./LICENSE).
-
----
-
-## 👤 Автор
-
-<div align="center">
-
-### DarkSwordman999
-
-<a href="https://github.com/DarkSwordman999">
-  <img src="https://img.shields.io/badge/GitHub-DarkSwordman999-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
-</a>
-
-</div>
-
----
-
-<div align="center">
-
-### ⭐ Понравился проект?
-
-Если **Blogicum** оказался полезным или интересным,
-**поставьте ⭐ репозиторию на GitHub** — это лучшая поддержка проекта!
-
-<a href="https://github.com/DarkSwordman999/django_sprint4">
-  <img src="https://img.shields.io/badge/⭐%20Star%20repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="Star repository">
-</a>
-
-<br><br>
-
-<i>Спасибо за интерес к проекту! 🚀</i>
-
-</div>
-
----
-
-<div align="center">
-
-### 🎓 Yandex Practicum
-
-**Проект создан в рамках курса «Python-разработчик» от Яндекс Практикума.**
-
-<i>Учебный проект. Создан в образовательных целях.</i>
-
-</div>
+Владислав Фураев · [GitHub](https://github.com/DarkSwordman999).
